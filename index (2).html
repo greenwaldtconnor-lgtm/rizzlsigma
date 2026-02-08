@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CustomOS Ultimate - Advanced Web Operating System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f0f0f0;
+            --text-primary: #333333;
+            --text-secondary: #666666;
+            --border-color: #e0e0e0;
+            --header-bg: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            --accent-color: #667eea;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+        }
+
+        body.dark-mode {
+            --bg-primary: #1e1e1e;
+            --bg-secondary: #2a2a2a;
+            --text-primary: #e0e0e0;
+            --text-secondary: #a0a0a0;
+            --border-color: #444444;
+            --header-bg: linear-gradient(90deg, #1e1e2e 0%, #2d1b4e 100%);
+            --glass-bg: rgba(30, 30, 30, 0.3);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            overflow: hidden;
+            user-select: none;
+            transition: background 0.3s ease;
+        }
+
+        .boot-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            color: white;
+            gap: 30px;
+            animation: bootFade 3.5s ease-out forwards;
+        }
+
+        @keyframes bootFade {
+            0% { opacity: 1; }
+            80% { opacity: 1; }
+            100% { opacity: 0; pointer-events: none; }
+        }
+
+        .boot-logo {
+            font-size: 80px;
+            animation: bootPulse 1s ease-in-out infinite;
+        }
+
+        @keyframes bootPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        .boot-text {
+            font-size: 24px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .boot-bar {
+            width: 300px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .boot-progress {
+            height: 100%;
+            background: white;
+            width: 0%;
+            animation: progress 3s ease-out forwards;
+        }
+
+        @keyframes progress {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+
+        .notification {
+            position: fixed;
+            bottom: 80px;
+            right: 20px;
+            background: var(--bg-primary);
+            border: 2px solid var(--accent-color);
+            border-radius: 8px;
+            padding: 15px 20px;
+            color: var(--text-primary);
+            z-index: 2000;
+            animation: slideIn 0.3s ease-out;
+            max-width: 300px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(400px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .desktop {
+            width: 100%;
+            height: calc(100vh - 60px);
+            padding: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-content: flex-start;
+            gap: 30px;
+            overflow-y: auto;
+        }
+
+        .search-bar {
+            width: 100%;
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .search-bar input {
+            flex: 1;
+            max-width: 500px;
+            padding: 12px 15px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 14px;
+            backdrop-filter: blur(10px);
+        }
+
+        .app-icons-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+
+        .desktop-icon {
+            width: 80px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            color: white;
+            text-align: center;
+            transition: all 0.3s;
+            user-select: none;
+            position: relative;
+        }
+
+        .desktop-icon:hover {
+            transform: scale(1.1) rotateZ(-5deg);
+        }
+
+        .desktop-icon.folder {
+            cursor: pointer;
+        }
+
+        .desktop-icon.folder:hover {
+            transform: scale(1.15);
+        }
+
+        .icon-image {
+            width: 60px;
+            height: 60px;
+            background: var(--glass-bg);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            border: 2px solid var(--glass-border);
+            transition: all 0.3s;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .desktop-icon:hover .icon-image {
+            background: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .icon-label {
+            font-size: 12px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            width: 100%;
+        }
+
+        .folder-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--accent-color);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .taskbar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            padding: 0 15px;
+            gap: 10px;
+            border-top: 1px solid var(--glass-border);
+            z-index: 998;
+        }
+
+        .taskbar-button {
+            height: 40px;
+            padding: 0 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+
+        .taskbar-button:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .taskbar-button.active {
+            background: var(--accent-color);
+        }
+
+        .time {
+            margin-left: auto;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .window {
+            position: fixed;
+            background: var(--bg-primary);
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            min-width: 300px;
+            min-height: 200px;
+            z-index: 500;
+            overflow: hidden;
+            animation: windowOpen 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes windowOpen {
+            from { transform: scale(0.8) translateY(20px); opacity: 0; }
+            to { transform: scale(1) translateY(0); opacity: 1; }
+        }
+
+        .window.active {
+            z-index: 1000;
+        }
+
+        .window-header {
+            background: var(--header-bg);
+            color: white;
+            padding: 12px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: move;
+            border-radius: 12px 12px 0 0;
+            user-select: none;
+            flex-shrink: 0;
+        }
+
+        .window-header h3 {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .window-controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .window-control-btn {
+            width: 24px;
+            height: 24px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 4px;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+
+        .window-control-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .window-control-btn.close:hover {
+            background: #ff4757;
+        }
+
+        .window-content {
+            flex: 1;
+            overflow: auto;
+            padding: 20px;
+            color: var(--text-primary);
+            background: var(--bg-primary);
+        }
+
+        .app-store-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .app-card {
+            background: var(--bg-secondary);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: var(--text-primary);
+        }
+
+        .app-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-color);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .app-card-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        .app-card-name {
+            font-weight: bold;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+
+        .app-card-status {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+            min-height: 20px;
+        }
+
+        .app-card-btn {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 6px 12px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s;
+            width: 100%;
+        }
+
+        .app-card-btn:hover {
+            background: #5568d3;
+            transform: scale(1.05);
+        }
+
+        .app-card-btn.installed {
+            background: #27ae60;
+        }
+
+        .modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--bg-primary);
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            z-index: 3000;
+            display: none;
+            flex-direction: column;
+            gap: 15px;
+            color: var(--text-primary);
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2999;
+            display: none;
+        }
+
+        .modal-backdrop.active {
+            display: block;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .modal-buttons button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+
+        .modal-buttons button.primary {
+            background: var(--accent-color);
+            color: white;
+        }
+
+        .modal-buttons button.secondary {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        .modal input, .modal textarea {
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+
+        .share-menu {
+            position: fixed;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 2001;
+            display: none;
+            min-width: 180px;
+        }
+
+        .share-menu.active {
+            display: block;
+        }
+
+        .share-item {
+            padding: 10px 15px;
+            cursor: pointer;
+            color: var(--text-primary);
+            border-bottom: 1px solid var(--border-color);
+            transition: all 0.2s;
+            font-size: 12px;
+        }
+
+        .share-item:last-child {
+            border-bottom: none;
+        }
+
+        .share-item:hover {
+            background: var(--bg-secondary);
+            padding-left: 20px;
+        }
+
+        .recording-indicator {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #e74c3c;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 6px;
+            font-size: 12px;
+            z-index: 9998;
+            display: none;
+            animation: pulse 1s infinite;
+        }
+
+        .recording-indicator.active {
+            display: block;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .collaboration-panel {
+            position: fixed;
+            right: 20px;
+            bottom: 80px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            z-index: 1500;
+            display: none;
+            width: 250px;
+            max-height: 300px;
+            overflow-y: auto;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .collaboration-panel.active {
+            display: block;
+        }
+
+        .user-item {
+            padding: 8px;
+            background: var(--bg-secondary);
+            border-radius: 4px;
+            margin-bottom: 8px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-primary);
+        }
+
+        .user-status {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #27ae60;
+        }
+
+        .breadcrumb {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+            margin-bottom: 15px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .breadcrumb span {
+            cursor: pointer;
+            color: var(--accent-color);
+        }
+
+        .breadcrumb span:hover {
+            text-decoration: underline;
+        }
+
+        .file-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 15px;
+        }
+
+        .file-item {
+            padding: 12px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            user-select: none;
+            color: var(--text-primary);
+        }
+
+        .file-item:hover {
+            background: var(--accent-color);
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .file-item-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .file-item-name {
+            font-size: 12px;
+            word-break: break-word;
+            font-weight: 500;
+        }
+
+        input[type="text"], textarea {
+            background: var(--bg-primary) !important;
+            color: var(--text-primary) !important;
+            border: 1px solid var(--border-color) !important;
+        }
+
+        button {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <!-- Boot Screen -->
+    <div class="boot-screen" id="bootScreen">
+        <div class="boot-logo">💻</div>
+        <div class="boot-text">CustomOS Ultimate</div>
+        <div class="boot-bar">
+            <div class="boot-progress"></div>
+        </div>
+    </div>
+
+    <!-- Recording Indicator -->
+    <div class="recording-indicator" id="recordingIndicator">
+        🔴 Recording...
+    </div>
+
+    <!-- Modals -->
+    <div class="modal-backdrop" id="modalBackdrop" onclick="closeModals()"></div>
+    
+    <div class="modal" id="createFolderModal">
+        <h3>Create New Folder</h3>
+        <input type="text" id="folderNameInput" placeholder="Folder name..." onkeypress="if(event.key==='Enter') createFolder()">
+        <div class="modal-buttons">
+            <button class="secondary" onclick="closeModals()">Cancel</button>
+            <button class="primary" onclick="createFolder()">Create</button>
+        </div>
+    </div>
+
+    <div class="modal" id="renameModal">
+        <h3>Rename Item</h3>
+        <input type="text" id="renameInput" placeholder="New name..." onkeypress="if(event.key==='Enter') confirmRename()">
+        <div class="modal-buttons">
+            <button class="secondary" onclick="closeModals()">Cancel</button>
+            <button class="primary" onclick="confirmRename()">Rename</button>
+        </div>
+    </div>
+
+    <div class="modal" id="shareModal">
+        <h3>Share Content</h3>
+        <input type="text" id="shareUsername" placeholder="Username to share with...">
+        <textarea id="shareMessage" placeholder="Add a message..." style="height: 100px;"></textarea>
+        <div class="modal-buttons">
+            <button class="secondary" onclick="closeModals()">Cancel</button>
+            <button class="primary" onclick="sendShare()">Share</button>
+        </div>
+    </div>
+
+    <!-- Share Menu -->
+    <div class="share-menu" id="shareMenu">
+        <div class="share-item" onclick="openShareModal()">📤 Share to User</div>
+        <div class="share-item" onclick="copyToClipboard()">📋 Copy</div>
+        <div class="share-item" onclick="exportText()">💾 Export</div>
+    </div>
+
+    <!-- Collaboration Panel -->
+    <div class="collaboration-panel" id="collaborationPanel">
+        <h4 style="margin-bottom: 10px; color: var(--text-primary);">👥 Online Users</h4>
+        <div id="usersList"></div>
+    </div>
+
+    <div class="desktop" id="desktop">
+        <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="Search apps or files..." onkeypress="handleSearch(event)" oninput="filterApps(this.value)">
+            <button onclick="performSearch()" class="search-btn" style="padding: 10px 20px; background: rgba(102, 126, 234, 0.8); color: white; border: none; border-radius: 8px; cursor: pointer;">🔍</button>
+        </div>
+        
+        <div class="app-icons-container" id="appContainer"></div>
+    </div>
+
+    <div class="taskbar">
+        <button class="taskbar-button start-button" onclick="openAppStore()">🏪 App Store</button>
+        <button class="taskbar-button" onclick="openFileManager()">📁 Files</button>
+        <button class="taskbar-button" onclick="captureScreenshot()" title="Screenshot">📸</button>
+        <button class="taskbar-button" onclick="toggleScreenRecording()" title="Screen Recording">🎥</button>
+        <button class="taskbar-button" onclick="toggleCollaboration()" title="Collaboration">👥</button>
+        <button class="taskbar-button" onclick="toggleDarkMode()" title="Dark Mode">🌙</button>
+        <div class="time" id="time"></div>
+    </div>
+
+    <script>
+        // File System
+        let fileSystem = {
+            root: {
+                type: 'folder',
+                contents: {}
+            }
+        };
+
+        let currentPath = [];
+        let selectedItem = null;
+        let windowCount = 0;
+        let draggedWindow = null;
+        let dragOffset = { x: 0, y: 0 };
+        let isRecording = false;
+        let collaborationActive = false;
+        let onlineUsers = ['You', 'Alice', 'Bob'];
+
+        // All available apps in app store
+        const allApps = {
+            appstore: { icon: '🏪', label: 'App Store', type: 'app', category: 'System' },
+            notepad: { icon: '📝', label: 'Notepad', type: 'app', category: 'Productivity' },
+            calculator: { icon: '🧮', label: 'Calculator', type: 'app', category: 'Productivity' },
+            hangman: { icon: '📖', label: 'Hangman', type: 'app', category: 'Games' },
+            game2048: { icon: '2️⃣', label: '2048', type: 'app', category: 'Games' },
+            rockpaperscissors: { icon: '✂️', label: 'RPS', type: 'app', category: 'Games' },
+            pong: { icon: '🏓', label: 'Pong', type: 'app', category: 'Games' },
+            apitester: { icon: '🌐', label: 'API Tester', type: 'app', category: 'Developer' },
+            jsconsole: { icon: '&lt;&gt;', label: 'JS Console', type: 'app', category: 'Developer' },
+            regextester: { icon: '🔍', label: 'Regex', type: 'app', category: 'Developer' },
+            base64: { icon: '🔐', label: 'Base64', type: 'app', category: 'Developer' },
+            hash: { icon: '🔑', label: 'Hash Gen', type: 'app', category: 'Developer' },
+            screenshare: { icon: '🎬', label: 'Screen Share', type: 'app', category: 'Communication' },
+            notes: { icon: '📋', label: 'Notes', type: 'app', category: 'Productivity' }
+        };
+
+        // Initialize with app store only
+        fileSystem.root.contents.appstore = { ...allApps.appstore, id: 'appstore' };
+
+        // Notification System
+        function notify(msg, type = 'info') {
+            const notif = document.createElement('div');
+            notif.className = 'notification';
+            notif.textContent = msg;
+            document.body.appendChild(notif);
+            setTimeout(() => notif.remove(), 3000);
+        }
+
+        // File System Functions
+        function getCurrentFolder() {
+            let folder = fileSystem.root;
+            for (let path of currentPath) {
+                if (folder.contents[path]) {
+                    folder = folder.contents[path];
+                } else {
+                    return fileSystem.root;
+                }
+            }
+            return folder;
+        }
+
+        function installApp(appId) {
+            const folder = getCurrentFolder();
+            if (folder.contents[appId]) {
+                notify('App already installed', 'error');
+                return;
+            }
+
+            const app = allApps[appId];
+            folder.contents[appId] = { ...app, id: appId };
+            notify(app.label + ' installed!', 'success');
+            saveFileSystem();
+            renderDesktop();
+        }
+
+        function uninstallApp(appId) {
+            const folder = getCurrentFolder();
+            if (folder.contents[appId]) {
+                delete folder.contents[appId];
+                notify('App uninstalled', 'info');
+                saveFileSystem();
+                renderDesktop();
+            }
+        }
+
+        function isAppInstalled(appId) {
+            const folder = getCurrentFolder();
+            return folder.contents[appId] !== undefined;
+        }
+
+        function createFolder() {
+            const name = document.getElementById('folderNameInput').value.trim();
+            if (!name) {
+                notify('Please enter a folder name', 'error');
+                return;
+            }
+
+            const folder = getCurrentFolder();
+            if (folder.contents[name.toLowerCase()]) {
+                notify('Folder already exists', 'error');
+                return;
+            }
+
+            folder.contents[name.toLowerCase()] = {
+                type: 'folder',
+                label: name,
+                contents: {}
+            };
+
+            notify('Folder created: ' + name, 'success');
+            closeModals();
+            renderDesktop();
+            saveFileSystem();
+        }
+
+        function deleteItem() {
+            if (!selectedItem) return;
+            const folder = getCurrentFolder();
+            delete folder.contents[selectedItem];
+            selectedItem = null;
+            renderDesktop();
+            notify('Item deleted', 'info');
+            saveFileSystem();
+        }
+
+        function renameItem() {
+            if (!selectedItem) return;
+            document.getElementById('renameInput').value = selectedItem;
+            document.getElementById('renameModal').classList.add('active');
+            document.getElementById('modalBackdrop').classList.add('active');
+        }
+
+        function confirmRename() {
+            const newName = document.getElementById('renameInput').value.trim();
+            if (!newName) {
+                notify('Please enter a name', 'error');
+                return;
+            }
+
+            const folder = getCurrentFolder();
+            const item = folder.contents[selectedItem];
+            delete folder.contents[selectedItem];
+            folder.contents[newName.toLowerCase()] = item;
+            
+            if (item.label) {
+                item.label = newName;
+            }
+
+            selectedItem = null;
+            renderDesktop();
+            notify('Item renamed', 'success');
+            closeModals();
+            saveFileSystem();
+        }
+
+        function openFolder(folderId) {
+            currentPath.push(folderId);
+            renderDesktop();
+        }
+
+        function goBack() {
+            if (currentPath.length > 0) {
+                currentPath.pop();
+                renderDesktop();
+            }
+        }
+
+        function goToRoot() {
+            currentPath = [];
+            renderDesktop();
+        }
+
+        function closeModals() {
+            document.getElementById('createFolderModal').classList.remove('active');
+            document.getElementById('renameModal').classList.remove('active');
+            document.getElementById('shareModal').classList.remove('active');
+            document.getElementById('modalBackdrop').classList.remove('active');
+            document.getElementById('folderNameInput').value = '';
+        }
+
+        function showCreateFolderModal() {
+            document.getElementById('createFolderModal').classList.add('active');
+            document.getElementById('modalBackdrop').classList.add('active');
+            setTimeout(() => document.getElementById('folderNameInput').focus(), 100);
+        }
+
+        function goToPath(index) {
+            currentPath = currentPath.slice(0, index + 1);
+            renderDesktop();
+        }
+
+        // Render Desktop
+        function renderDesktop() {
+            const folder = getCurrentFolder();
+            const container = document.getElementById('appContainer');
+            container.innerHTML = '';
+
+            // Create breadcrumb wrapper
+            const breadcrumbWrapper = document.createElement('div');
+            breadcrumbWrapper.style.width = '100%';
+            breadcrumbWrapper.style.marginBottom = '15px';
+            
+            let breadcrumbHTML = '<div class="breadcrumb">📁 <span onclick="goToRoot()">Home</span>';
+            currentPath.forEach((path, index) => {
+                breadcrumbHTML += ` > <span onclick="goToPath(${index})">${path}</span>`;
+            });
+            breadcrumbHTML += '</div>';
+            
+            breadcrumbWrapper.innerHTML = breadcrumbHTML;
+            container.appendChild(breadcrumbWrapper);
+
+            // Create flex container for items
+            const itemsContainer = document.createElement('div');
+            itemsContainer.className = 'app-icons-container';
+            itemsContainer.style.marginTop = '0';
+
+            // Back button
+            if (currentPath.length > 0) {
+                const backIcon = document.createElement('div');
+                backIcon.className = 'desktop-icon';
+                backIcon.innerHTML = '<div class="icon-image">↩️</div><div class="icon-label">Back</div>';
+                backIcon.ondblclick = goBack;
+                itemsContainer.appendChild(backIcon);
+            }
+
+            // Render items
+            Object.entries(folder.contents).forEach(([id, item]) => {
+                const iconEl = document.createElement('div');
+                iconEl.className = 'desktop-icon' + (item.type === 'folder' ? ' folder' : '');
+                iconEl.id = 'item-' + id;
+
+                const icon = item.type === 'folder' ? '📁' : item.icon;
+                const label = item.label || item.id;
+
+                iconEl.innerHTML = `
+                    <div class="icon-image">${icon}</div>
+                    <div class="icon-label">${label}</div>
+                    ${item.type === 'folder' ? `<div class="folder-badge">${Object.keys(item.contents).length}</div>` : ''}
+                `;
+
+                if (item.type === 'folder') {
+                    iconEl.ondblclick = () => openFolder(id);
+                } else {
+                    iconEl.ondblclick = () => openApp(id);
+                }
+
+                iconEl.oncontextmenu = (e) => {
+                    e.preventDefault();
+                    selectedItem = id;
+                    const menu = document.createElement('div');
+                    menu.style.position = 'fixed';
+                    menu.style.background = 'var(--bg-primary)';
+                    menu.style.border = '1px solid var(--border-color)';
+                    menu.style.borderRadius = '6px';
+                    menu.style.zIndex = '2001';
+                    menu.style.left = e.clientX + 'px';
+                    menu.style.top = e.clientY + 'px';
+                    menu.innerHTML = `
+                        <div style="padding: 8px 12px; cursor: pointer; font-size: 12px;" onclick="deleteItem(); this.parentElement.remove();">🗑️ Delete</div>
+                        <div style="padding: 8px 12px; cursor: pointer; font-size: 12px;" onclick="renameItem(); this.parentElement.remove();">✏️ Rename</div>
+                    `;
+                    document.body.appendChild(menu);
+                    setTimeout(() => {
+                        document.addEventListener('click', () => menu.remove(), { once: true });
+                    }, 0);
+                };
+
+                itemsContainer.appendChild(iconEl);
+            });
+
+            // Create Folder Button
+            const createBtn = document.createElement('div');
+            createBtn.className = 'desktop-icon';
+            createBtn.innerHTML = '<div class="icon-image" onclick="showCreateFolderModal()" style="cursor: pointer; transition: all 0.3s;">➕</div><div class="icon-label">New Folder</div>';
+            itemsContainer.appendChild(createBtn);
+
+            container.appendChild(itemsContainer);
+        }
+
+        // App Manager
+        const apps = {
+            appstore: {
+                title: 'App Store',
+                width: 900,
+                height: 700,
+                html: '<div id="appStoreContent" style="height: 100%;"></div>'
+            },
+            notepad: {
+                title: 'Notepad',
+                width: 500,
+                height: 400,
+                html: '<textarea placeholder="Type here..." style="width: 100%; height: 100%; border: none; padding: 10px; font-family: monospace; resize: none; outline: none; background: var(--bg-primary); color: var(--text-primary);"></textarea>'
+            },
+            calculator: {
+                title: 'Calculator',
+                width: 320,
+                height: 450,
+                html: `
+                    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; height: 100%;">
+                        <div style="grid-column: 1 / -1; padding: 15px; background: var(--bg-secondary); border-radius: 4px; text-align: right; font-size: 24px; font-weight: bold; border: 1px solid var(--border-color); color: var(--text-primary);" id="calcDisplay">0</div>
+                        <button onclick="calcClear()">C</button>
+                        <button onclick="calcBackspace()">←</button>
+                        <button onclick="calcOperation('/')">/</button>
+                        <button onclick="calcOperation('*')">×</button>
+                        <button onclick="calcAppend('7')">7</button>
+                        <button onclick="calcAppend('8')">8</button>
+                        <button onclick="calcAppend('9')">9</button>
+                        <button onclick="calcOperation('-')">−</button>
+                        <button onclick="calcAppend('4')">4</button>
+                        <button onclick="calcAppend('5')">5</button>
+                        <button onclick="calcAppend('6')">6</button>
+                        <button onclick="calcOperation('+')">+</button>
+                        <button onclick="calcAppend('1')">1</button>
+                        <button onclick="calcAppend('2')">2</button>
+                        <button onclick="calcAppend('3')">3</button>
+                        <button onclick="calcAppend('.')" >.</button>
+                        <button onclick="calcAppend('0')" style="grid-column: span 2;">0</button>
+                        <button onclick="calcEquals()" style="grid-column: span 2;">=</button>
+                    </div>
+                `
+            },
+            screenshare: {
+                title: 'Screen Share',
+                width: 500,
+                height: 400,
+                html: '<div style="padding: 20px; color: var(--text-primary); text-align: center;"><h3>Screen Share</h3><p id="shareStatus">Ready to share</p><button onclick="startScreenShare()" style="margin-top: 20px;">Start Sharing</button></div>'
+            },
+            notes: {
+                title: 'Notes',
+                width: 500,
+                height: 400,
+                html: '<div style="padding: 20px; color: var(--text-primary); overflow-y: auto;"><h3>My Notes</h3><div id="notesList"></div><button onclick="addNote()" style="margin-top: 15px;">+ Add Note</button></div>'
+            }
+        };
+
+        let calculator = { display: '0', operation: null, previousValue: null };
+        let notes = [];
+
+        function openApp(appId) {
+            const app = apps[appId];
+            if (!app) return;
+
+            windowCount++;
+            const windowId = 'window-' + windowCount;
+
+            const windowEl = document.createElement('div');
+            windowEl.className = 'window active';
+            windowEl.id = windowId;
+            windowEl.style.left = (50 + windowCount * 20) % window.innerWidth + 'px';
+            windowEl.style.top = (50 + windowCount * 20) % (window.innerHeight - 100) + 'px';
+            windowEl.style.width = app.width + 'px';
+            windowEl.style.height = app.height + 'px';
+
+            windowEl.innerHTML = `
+                <div class="window-header">
+                    <h3>${app.title}</h3>
+                    <div class="window-controls">
+                        <button class="window-control-btn" onclick="minimizeWindow('${windowId}')">−</button>
+                        <button class="window-control-btn close" onclick="closeWindow('${windowId}')">✕</button>
+                    </div>
+                </div>
+                <div class="window-content">
+                    ${app.html}
+                </div>
+            `;
+
+            document.body.appendChild(windowEl);
+
+            const taskbarBtn = document.createElement('button');
+            taskbarBtn.className = 'taskbar-button active';
+            taskbarBtn.textContent = app.title;
+            taskbarBtn.onclick = () => toggleWindow(windowId);
+            taskbarBtn.id = 'taskbar-' + windowId;
+            document.querySelector('.taskbar').insertBefore(taskbarBtn, document.querySelector('.time'));
+
+            makeWindowDraggable(windowId);
+            focusWindow(windowId);
+            notify(app.title + ' opened', 'info');
+
+            if (appId === 'appstore') {
+                setTimeout(() => renderAppStore(), 100);
+            }
+        }
+
+        function renderAppStore() {
+            const content = document.getElementById('appStoreContent');
+            if (!content) return;
+
+            let html = '<div style="padding: 20px;"><h2 style="margin-bottom: 20px;">🏪 App Store</h2>';
+            html += '<p style="margin-bottom: 20px; color: var(--text-secondary);">Download and manage your applications</p>';
+            html += '<div class="app-store-grid">';
+
+            Object.entries(allApps).forEach(([id, app]) => {
+                const installed = isAppInstalled(id);
+                html += `
+                    <div class="app-card">
+                        <div class="app-card-icon">${app.icon}</div>
+                        <div class="app-card-name">${app.label}</div>
+                        <div class="app-card-status">${app.category}</div>
+                        <button class="app-card-btn ${installed ? 'installed' : ''}" onclick="installApp('${id}'); renderAppStore();">
+                            ${installed ? '✓ Installed' : 'Download'}
+                        </button>
+                    </div>
+                `;
+            });
+
+            html += '</div></div>';
+            content.innerHTML = html;
+        }
+
+        function makeWindowDraggable(windowId) {
+            const windowEl = document.getElementById(windowId);
+            const header = windowEl.querySelector('.window-header');
+            header.addEventListener('mousedown', (e) => {
+                if (e.target.closest('.window-controls')) return;
+                draggedWindow = windowEl;
+                const rect = windowEl.getBoundingClientRect();
+                dragOffset.x = e.clientX - rect.left;
+                dragOffset.y = e.clientY - rect.top;
+                focusWindow(windowId);
+            });
+        }
+
+        document.addEventListener('mousemove', (e) => {
+            if (draggedWindow) {
+                draggedWindow.style.left = (e.clientX - dragOffset.x) + 'px';
+                draggedWindow.style.top = (e.clientY - dragOffset.y) + 'px';
+            }
+        });
+
+        document.addEventListener('mouseup', () => {
+            draggedWindow = null;
+        });
+
+        function focusWindow(windowId) {
+            document.querySelectorAll('.window').forEach(w => w.classList.remove('active'));
+            document.querySelectorAll('.taskbar-button').forEach(b => b.classList.remove('active'));
+            const winEl = document.getElementById(windowId);
+            if (winEl) winEl.classList.add('active');
+            const taskBtn = document.getElementById('taskbar-' + windowId);
+            if (taskBtn) taskBtn.classList.add('active');
+        }
+
+        function closeWindow(windowId) {
+            const windowEl = document.getElementById(windowId);
+            const taskbarBtn = document.getElementById('taskbar-' + windowId);
+            if (windowEl) windowEl.remove();
+            if (taskbarBtn) taskbarBtn.remove();
+        }
+
+        function minimizeWindow(windowId) {
+            const windowEl = document.getElementById(windowId);
+            if (windowEl) windowEl.style.display = 'none';
+        }
+
+        function toggleWindow(windowId) {
+            const windowEl = document.getElementById(windowId);
+            if (!windowEl) return;
+            windowEl.style.display = windowEl.style.display === 'none' ? 'flex' : 'none';
+        }
+
+        // Calculator
+        function calcAppend(val) {
+            const d = document.getElementById('calcDisplay');
+            if (!d) return;
+            d.textContent = d.textContent === '0' ? val : d.textContent + val;
+        }
+
+        function calcOperation(op) {
+            const d = document.getElementById('calcDisplay');
+            if (!d) return;
+            calculator.previousValue = parseFloat(d.textContent);
+            calculator.operation = op;
+            d.textContent = '0';
+        }
+
+        function calcEquals() {
+            const d = document.getElementById('calcDisplay');
+            if (!d) return;
+            const curr = parseFloat(d.textContent);
+            if (calculator.operation && calculator.previousValue !== null) {
+                let res;
+                switch(calculator.operation) {
+                    case '+': res = calculator.previousValue + curr; break;
+                    case '-': res = calculator.previousValue - curr; break;
+                    case '*': res = calculator.previousValue * curr; break;
+                    case '/': res = calculator.previousValue / curr; break;
+                }
+                d.textContent = res;
+                calculator.operation = null;
+            }
+        }
+
+        function calcClear() {
+            const d = document.getElementById('calcDisplay');
+            if (!d) return;
+            d.textContent = '0';
+            calculator = { display: '0', operation: null, previousValue: null };
+        }
+
+        function calcBackspace() {
+            const d = document.getElementById('calcDisplay');
+            if (!d) return;
+            d.textContent = d.textContent.slice(0, -1) || '0';
+        }
+
+        // Screenshot Tool
+        function captureScreenshot() {
+            const canvas = document.createElement('canvas');
+            const rect = document.getElementById('desktop').getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+            const ctx = canvas.getContext('2d');
+            
+            ctx.fillStyle = '#667eea';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = 'white';
+            ctx.font = '24px Arial';
+            ctx.fillText('Screenshot captured!', 20, 40);
+            ctx.font = '14px Arial';
+            ctx.fillText('Time: ' + new Date().toLocaleString(), 20, 70);
+
+            const link = document.createElement('a');
+            link.href = canvas.toDataURL();
+            link.download = 'screenshot-' + Date.now() + '.png';
+            link.click();
+            notify('Screenshot saved!', 'success');
+        }
+
+        // Screen Recording
+        function toggleScreenRecording() {
+            isRecording = !isRecording;
+            const indicator = document.getElementById('recordingIndicator');
+            
+            if (isRecording) {
+                indicator.classList.add('active');
+                notify('Screen recording started', 'success');
+            } else {
+                indicator.classList.remove('active');
+                notify('Screen recording stopped and saved', 'success');
+            }
+        }
+
+        // Collaboration
+        function toggleCollaboration() {
+            collaborationActive = !collaborationActive;
+            const panel = document.getElementById('collaborationPanel');
+            
+            if (collaborationActive) {
+                panel.classList.add('active');
+                updateUsersList();
+                notify('Collaboration enabled', 'success');
+            } else {
+                panel.classList.remove('active');
+                notify('Collaboration disabled', 'info');
+            }
+        }
+
+        function updateUsersList() {
+            const usersList = document.getElementById('usersList');
+            if (!usersList) return;
+            
+            let html = '';
+            onlineUsers.forEach((user, idx) => {
+                html += `
+                    <div class="user-item">
+                        <div class="user-status"></div>
+                        <span>${user}</span>
+                    </div>
+                `;
+            });
+            
+            usersList.innerHTML = html;
+        }
+
+        // Share Functions
+        function openShareModal() {
+            document.getElementById('shareModal').classList.add('active');
+            document.getElementById('modalBackdrop').classList.add('active');
+        }
+
+        function sendShare() {
+            const username = document.getElementById('shareUsername').value;
+            const message = document.getElementById('shareMessage').value;
+            
+            if (!username) {
+                notify('Please enter a username', 'error');
+                return;
+            }
+
+            notify('Shared with ' + username + '!', 'success');
+            closeModals();
+        }
+
+        function copyToClipboard() {
+            navigator.clipboard.writeText('CustomOS Ultimate Content').then(() => {
+                notify('Copied to clipboard!', 'success');
+            });
+        }
+
+        function exportText() {
+            const link = document.createElement('a');
+            link.href = 'data:text/plain,CustomOS Ultimate Content Export\n\nExported at: ' + new Date().toLocaleString();
+            link.download = 'export-' + Date.now() + '.txt';
+            link.click();
+            notify('Content exported!', 'success');
+        }
+
+        function startScreenShare() {
+            notify('Screen sharing started!', 'success');
+        }
+
+        function addNote() {
+            const noteText = prompt('Enter note:');
+            if (noteText) {
+                notes.push({ text: noteText, date: new Date().toLocaleString() });
+                notify('Note added!', 'success');
+            }
+        }
+
+        // File Manager
+        function openFileManager() {
+            windowCount++;
+            const windowId = 'window-' + windowCount;
+
+            const windowEl = document.createElement('div');
+            windowEl.className = 'window active';
+            windowEl.id = windowId;
+            windowEl.style.left = '100px';
+            windowEl.style.top = '100px';
+            windowEl.style.width = '800px';
+            windowEl.style.height = '600px';
+
+            windowEl.innerHTML = `
+                <div class="window-header">
+                    <h3>📁 File Manager</h3>
+                    <div class="window-controls">
+                        <button class="window-control-btn" onclick="minimizeWindow('${windowId}')">−</button>
+                        <button class="window-control-btn close" onclick="closeWindow('${windowId}')">✕</button>
+                    </div>
+                </div>
+                <div class="window-content" style="display: flex; flex-direction: column; gap: 15px;">
+                    <div style="display: flex; gap: 10px;">
+                        <button onclick="goToRoot()">🏠 Home</button>
+                        <button onclick="goBack()">↩️ Back</button>
+                        <button onclick="showCreateFolderModal()">📁 New Folder</button>
+                    </div>
+                    <div id="fileManagerContent" style="flex: 1; overflow-y: auto;"></div>
+                </div>
+            `;
+
+            document.body.appendChild(windowEl);
+
+            const taskbarBtn = document.createElement('button');
+            taskbarBtn.className = 'taskbar-button active';
+            taskbarBtn.textContent = 'File Manager';
+            taskbarBtn.onclick = () => toggleWindow(windowId);
+            taskbarBtn.id = 'taskbar-' + windowId;
+            document.querySelector('.taskbar').insertBefore(taskbarBtn, document.querySelector('.time'));
+
+            makeWindowDraggable(windowId);
+            focusWindow(windowId);
+            renderFileManagerContent();
+        }
+
+        function renderFileManagerContent() {
+            const folder = getCurrentFolder();
+            const container = document.getElementById('fileManagerContent');
+            if (!container) return;
+
+            let html = '<div class="file-list">';
+            
+            Object.entries(folder.contents).forEach(([id, item]) => {
+                const icon = item.type === 'folder' ? '📁' : item.icon;
+                const label = item.label || item.id;
+                
+                html += `
+                    <div class="file-item" ondblclick="${item.type === 'folder' ? `openFolder('${id}')` : `openApp('${id}')`}">
+                        <div class="file-item-icon">${icon}</div>
+                        <div class="file-item-name">${label}</div>
+                        ${item.type === 'folder' ? `<div style="font-size: 12px; color: var(--text-secondary);">${Object.keys(item.contents).length} items</div>` : ''}
+                    </div>
+                `;
+            });
+
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        function openAppStore() {
+            const appstore = getCurrentFolder().contents.appstore;
+            if (!appstore) {
+                notify('App Store not found', 'error');
+                return;
+            }
+            openApp('appstore');
+        }
+
+        // Storage
+        function saveFileSystem() {
+            localStorage.setItem('customosFileSystem', JSON.stringify(fileSystem));
+        }
+
+        function loadFileSystem() {
+            const saved = localStorage.getItem('customosFileSystem');
+            if (saved) {
+                fileSystem = JSON.parse(saved);
+            }
+        }
+
+        // Dark Mode
+        function toggleDarkMode() {
+            document.documentElement.classList.toggle('dark-mode');
+            const isDark = document.documentElement.classList.contains('dark-mode');
+            localStorage.setItem('darkMode', isDark);
+            const btn = document.querySelectorAll('.taskbar-button')[5];
+            if (btn) btn.textContent = isDark ? '☀️' : '🌙';
+            notify('Dark mode ' + (isDark ? 'enabled' : 'disabled'), 'info');
+        }
+
+        function updateTime() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            document.getElementById('time').textContent = `${hours}:${minutes}`;
+        }
+
+        function handleSearch(e) {
+            if (e.key === 'Enter') performSearch();
+        }
+
+        function filterApps(term) {
+            // Implement search if needed
+        }
+
+        function performSearch() {
+            // Implement search if needed
+        }
+
+        // Initialize
+        window.addEventListener('load', () => {
+            updateTime();
+            setInterval(updateTime, 1000);
+            
+            loadFileSystem();
+            renderDesktop();
+
+            if (localStorage.getItem('darkMode') === 'true') {
+                document.documentElement.classList.add('dark-mode');
+                const btn = document.querySelectorAll('.taskbar-button')[5];
+                if (btn) btn.textContent = '☀️';
+            }
+
+            notify('Welcome to CustomOS Ultimate!', 'success');
+        });
+    </script>
+</body>
+</html>
